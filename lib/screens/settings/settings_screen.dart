@@ -219,7 +219,7 @@ class SettingsScreen extends StatelessWidget {
 
           const SizedBox(height: 25),
 
-          const Center
+          const Center(
             child: Text(
               "Roommate Finder v1.0.0",
               style: TextStyle(
