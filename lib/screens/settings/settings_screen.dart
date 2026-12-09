@@ -225,7 +225,7 @@ class SettingsScreen extends StatelessWidget {
               style: TextStyle(
                 color: Colors.grey,
               ),
-            ),
+            ),h
           ),
         ],
       ),
