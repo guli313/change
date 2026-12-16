@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.roommate_finder"
+    namespace = "com.roommatefinder.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -20,21 +20,29 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.roommate_finder"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        applicationId = "com.roommatefinder.app"
+        minSdk = 21
+        targetSdk = 34
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // TODO: Create your keystore file and fill in the details below.
+            // Run this command to generate a keystore:
+            // keytool -genkey -v -keystore ~/roommate-release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias roommate
+            //
+            // signingConfigs {
+            //     create("release") {
+            //         storeFile = file("PATH_TO_YOUR_KEYSTORE.jks")
+            //         storePassword = "YOUR_STORE_PASSWORD"
+            //         keyAlias = "roommate"
+            //         keyPassword = "YOUR_KEY_PASSWORD"
+            //     }
+            // }
+            // signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.getByName("debug") // Replace with release signing before upload
         }
     }
 }

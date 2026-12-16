@@ -1,5 +1,5 @@
 name: roommate_finder
-description: "A new Flutter project."
+description: "Find your perfect roommate. Browse verified listings, chat securely, and connect with compatible roommates near you."
 publish_to: 'none'
 
 version: 1.0.0+1
@@ -28,6 +28,7 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.1
 
 flutter:
   uses-material-design: true
@@ -35,3 +36,11 @@ flutter:
     - assets/icons/
     - assets/images/splash_bg.png
     - assets/images/ONBOARDING/
+
+# App Launcher Icons Configuration
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/appicon.png"
+  adaptive_icon_background: "#0D0D0D"
+  adaptive_icon_foreground: "assets/icons/appicon.png"

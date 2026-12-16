@@ -1,9 +1,104 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-class SettingsScreen extends StatelessWidget {
+import '../auth/login_screen.dart';
+import '../profile/edit_profile_screen.dart';
+
+class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
-  Widget buildTile({
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  String _userName = 'User';
+  String _userEmail = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+  }
+
+  void _loadUserData() {
+    try {
+      final user = Supabase.instance.client.auth.currentUser;
+      if (user != null) {
+        final metadata = user.userMetadata ?? {};
+        final name = metadata['name']?.toString() ??
+            metadata['full_name']?.toString() ??
+            (user.email != null ? user.email!.split('@')[0] : 'User');
+        setState(() {
+          _userName = name;
+          _userEmail = user.email ?? '';
+        });
+      }
+    } catch (e) {
+      debugPrint('Error loading user data: $e');
+    }
+  }
+
+  Future<void> _logout() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1717),
+        title: const Text('Logout', style: TextStyle(color: Colors.white)),
+        content: const Text(
+          'Are you sure you want to logout?',
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Logout', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true && mounted) {
+      try {
+        await Supabase.instance.client.auth.signOut();
+        if (mounted) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (_) => const LoginScreen()),
+            (route) => false,
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Logout failed: $e')),
+          );
+        }
+      }
+    }
+  }
+
+  void _showInfoDialog(String title, String message) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1717),
+        title: Text(title, style: const TextStyle(color: Colors.white)),
+        content: Text(message, style: const TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('OK', style: TextStyle(color: Color(0xFFCBA35C))),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTile({
     required IconData icon,
     required String title,
     required Color color,
@@ -21,23 +116,18 @@ class SettingsScreen extends StatelessWidget {
       ),
       title: Text(
         title,
-        style: const TextStyle(
-          fontWeight: FontWeight.w500,
-        ),
+        style: const TextStyle(fontWeight: FontWeight.w500),
       ),
       trailing: const Icon(Icons.arrow_forward_ios, size: 16),
     );
   }
 
-  Widget sectionTitle(String text) {
+  Widget _sectionTitle(String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10, top: 20),
       child: Text(
         text,
-        style: const TextStyle(
-          fontSize: 19,
-          fontWeight: FontWeight.bold,
-        ),
+        style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
       ),
     );
   }
@@ -46,7 +136,6 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xffF6F7FB),
-
       appBar: AppBar(
         elevation: 0,
         centerTitle: true,
@@ -72,7 +161,6 @@ class SettingsScreen extends StatelessWidget {
           ],
         ),
       ),
-
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
@@ -95,44 +183,43 @@ class SettingsScreen extends StatelessWidget {
                     color: Colors.deepPurple,
                   ),
                 ),
-
                 const SizedBox(width: 15),
-
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "John Doe",
-                        style: TextStyle(
+                        _userName,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
-                        "johndoe@email.com",
-                        style: TextStyle(
-                          color: Colors.white70,
-                        ),
+                        _userEmail,
+                        style: const TextStyle(color: Colors.white70),
                       ),
                     ],
                   ),
                 ),
-
                 IconButton(
-                  onPressed: () {},
-                  icon: const Icon(
-                    Icons.edit,
-                    color: Colors.white,
-                  ),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const EditProfileScreen(),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.edit, color: Colors.white),
                 )
               ],
             ),
           ),
 
-          sectionTitle("Account"),
+          _sectionTitle("Account"),
 
           Card(
             elevation: 2,
@@ -141,34 +228,61 @@ class SettingsScreen extends StatelessWidget {
             ),
             child: Column(
               children: [
-                buildTile(
+                _buildTile(
                   icon: Icons.person_outline,
                   title: "Edit Profile",
                   color: Colors.blue,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const EditProfileScreen(),
+                      ),
+                    );
+                  },
                 ),
                 const Divider(height: 1),
-                buildTile(
+                _buildTile(
                   icon: Icons.lock_outline,
                   title: "Privacy",
                   color: Colors.red,
+                  onTap: () => _showInfoDialog(
+                    'Privacy Policy',
+                    'We collect your email, location, and profile data to help you find roommates. '
+                    'Your data is stored securely on Supabase and is never sold to third parties. '
+                    'You can delete your account at any time.',
+                  ),
                 ),
                 const Divider(height: 1),
-                buildTile(
+                _buildTile(
                   icon: Icons.notifications_none,
                   title: "Notifications",
                   color: Colors.orange,
+                  onTap: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Notification settings coming soon'),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  },
                 ),
                 const Divider(height: 1),
-                buildTile(
+                _buildTile(
                   icon: Icons.help_outline,
                   title: "Help & Support",
                   color: Colors.green,
+                  onTap: () => _showInfoDialog(
+                    'Help & Support',
+                    'For support, contact us at:\nsupport@roommatefinder.com\n\n'
+                    'We typically respond within 24 hours.',
+                  ),
                 ),
               ],
             ),
           ),
 
-          sectionTitle("General"),
+          _sectionTitle("General"),
 
           Card(
             elevation: 2,
@@ -177,16 +291,32 @@ class SettingsScreen extends StatelessWidget {
             ),
             child: Column(
               children: [
-                buildTile(
+                _buildTile(
                   icon: Icons.info_outline,
                   title: "About App",
                   color: Colors.indigo,
+                  onTap: () => _showInfoDialog(
+                    'About Roommate Finder',
+                    'Roommate Finder v1.0.0\n\n'
+                    'Find your perfect living partner. Browse verified listings, '
+                    'chat securely, and connect with compatible roommates near you.\n\n'
+                    '© 2024 Roommate Finder. All rights reserved.',
+                  ),
                 ),
                 const Divider(height: 1),
-                buildTile(
+                _buildTile(
                   icon: Icons.description_outlined,
                   title: "Terms & Conditions",
                   color: Colors.teal,
+                  onTap: () => _showInfoDialog(
+                    'Terms & Conditions',
+                    'By using Roommate Finder, you agree to:\n\n'
+                    '• Provide accurate profile information\n'
+                    '• Treat other users with respect\n'
+                    '• Not post false or misleading listings\n'
+                    '• Not use the app for illegal activities\n\n'
+                    'Violations may result in account suspension.',
+                  ),
                 ),
               ],
             ),
@@ -197,21 +327,18 @@ class SettingsScreen extends StatelessWidget {
           SizedBox(
             height: 55,
             child: ElevatedButton.icon(
-              onPressed: () {},
+              onPressed: _logout,
               icon: const Icon(Icons.logout),
               label: const Text(
                 "Logout",
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red,
                 foregroundColor: Colors.white,
                 elevation: 4,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15)
+                  borderRadius: BorderRadius.circular(15),
                 ),
               ),
             ),
@@ -222,9 +349,7 @@ class SettingsScreen extends StatelessWidget {
           const Center(
             child: Text(
               "Roommate Finder v1.0.0",
-              style: TextStyle(
-                color: Colors.grey,
-              ),
+              style: TextStyle(color: Colors.grey),
             ),
           ),
         ],
