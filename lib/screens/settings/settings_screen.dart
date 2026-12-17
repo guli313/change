@@ -350,7 +350,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: Text(
               "Roommate Finder v1.0.0",
               style: TextStyle(color: Colors.grey),
-            ),
+            )
           ),
         ],
       ),
