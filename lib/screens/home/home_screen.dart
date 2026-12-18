@@ -6,6 +6,7 @@ import '../../services/favorites_service.dart';
 import '../../services/listings_service.dart';
 import '../../services/location_service.dart';
 import '../auth/login_screen.dart';
+import '../chat/chat_list_screen.dart';
 import '../chat/chat_screen.dart';
 import '../listing/post_listing_screen.dart';
 import '../profile/my_profile_screen.dart';
@@ -530,7 +531,7 @@ class _HomeScreenState extends State<HomeScreen> {
         setState(() => _unreadChatCount = 0);
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => const ChatScreen()),
+          MaterialPageRoute(builder: (context) => const ChatListScreen()),
         );
         break;
     }

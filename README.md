@@ -1,30 +1,28 @@
-wer
-ss
-FDF
+# Roommate Finder
 
-EWRWE
-hj
-sd
-fkj
-rgerg
-grsdf
-gfdgsd
+A Flutter app to find verified roommates and rooms for rent.
 
-# roommate_finder
-hay 
-A new Flutter project.
+## Features
+- Browse and filter room listings (location, budget, gender preference)
+- Post rooms for rent (host/owner role)
+- Real-time chat with potential roommates
+- Favorites and saved listings
+- Admin dashboard for listing moderation
+- Map view with nearby listings
+- Review and rating system
 
-## Getting Started
+## Tech Stack
+- Flutter (Dart)
+- Supabase (Auth, Database, Storage)
+- flutter_map + geolocator (Location)
 
-This project is a starting point for a Flutter application.
+## Setup
+1. Clone the repository
+2. Run `flutter pub get`
+3. Configure Supabase credentials in `.env` or via `--dart-define`
+4. Run `flutter run`
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
-gyh
+## Roles
+- **Renter**: Browse listings, send requests, chat
+- **Host**: Post listings, manage requests
+- **Admin**: Approve/reject listings, manage users

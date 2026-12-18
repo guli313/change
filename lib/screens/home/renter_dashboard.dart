@@ -4,6 +4,7 @@ import '../../services/auth_service.dart';
 import '../../services/favorites_service.dart';
 import '../../services/listings_service.dart';
 import '../../services/location_service.dart';
+import '../chat/chat_list_screen.dart';
 import '../chat/chat_screen.dart';
 import 'favorites_screen.dart';
 import 'find_room_screen.dart';
@@ -610,7 +611,7 @@ class _RenterDashboardState extends State<RenterDashboard> {
                 () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (c) => const ChatScreen()),
+                    MaterialPageRoute(builder: (c) => const ChatListScreen()),
                   );
                 },
               ),
