@@ -20,14 +20,18 @@ class UserApprovalService {
     'admin@roommate.com',
   ];
 
-  /// Checks if an email is an Admin email
+  /// Checks if an email is an Admin email.
+  /// Only exact whitelisted emails are accepted — no prefix/substring matching
+  /// to prevent spoofing via emails like "myadmin@gmail.com".
+  static const List<String> _kAdminEmails = [
+    'admin@roommatefinder.com',
+    'admin@roommate.com',
+  ];
+
   static bool isAdminEmail(String? email) {
     if (email == null) return false;
     final clean = email.trim().toLowerCase();
-    return clean == 'admin@roommatefinder.com' ||
-        clean == 'admin@roommate.com' ||
-        clean.startsWith('admin@') ||
-        clean.contains('admin');
+    return _kAdminEmails.contains(clean);
   }
 
   /// Checks the approval status of a user.

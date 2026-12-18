@@ -72,12 +72,11 @@ class AuthService {
     try {
       final prefs = await SharedPreferences.getInstance();
 
-      // 1. Check if logged-in user is an admin by email
+      // 1. Check if logged-in user is an admin by exact email whitelist only.
+      //    Never use startsWith/contains — anyone could register "myadmin@gmail.com".
       final email = currentUser?.email?.toLowerCase().trim() ?? '';
-      if (email == 'admin@roommatefinder.com' ||
-          email == 'admin@roommate.com' ||
-          email.startsWith('admin@') ||
-          email.contains('admin')) {
+      const adminEmails = ['admin@roommatefinder.com', 'admin@roommate.com'];
+      if (adminEmails.contains(email)) {
         await prefs.setString(_kRolePrefKey, 'admin');
         return UserRole.admin;
       }

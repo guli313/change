@@ -10,28 +10,28 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Supabase Credentials
-  // For release builds, pass keys via --dart-define:
-  // flutter build apk --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
-  const supabaseUrl = String.fromEnvironment(
-    'SUPABASE_URL',
-    defaultValue: 'https://qrtqvreqwbbdbaunjvvz.supabase.co',
-  );
-  const supabaseAnonKey = String.fromEnvironment(
-    'SUPABASE_ANON_KEY',
-    defaultValue: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFydHF2cmVxd2JiZGJhdW5qdnZ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODIxMTQxNDAsImV4cCI6MjA5NzY5MDE0MH0.kB6c3-iA0KcRBBgc6mxWkVjjogveQGmuUo4z_p1qQEs',
-  );
+  // Pass keys at build time via --dart-define (never hardcode in source):
+  //   flutter run --dart-define=SUPABASE_URL=https://xxx.supabase.co --dart-define=SUPABASE_ANON_KEY=eyJ...
+  //   flutter build apk --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
+  // For local development, create a run configuration in your IDE with these --dart-define values.
+  const supabaseUrl = String.fromEnvironment('SUPABASE_URL', defaultValue: '');
+  const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY', defaultValue: '');
 
   bool isSupabaseConfigured = false;
 
-  try {
-    await Supabase.initialize(
-      url: supabaseUrl,
-      anonKey: supabaseAnonKey,
-    );
-    isSupabaseConfigured = true;
-    debugPrint('✅ Supabase initialized successfully.');
-  } catch (e) {
-    debugPrint('❌ Failed to initialize Supabase: $e');
+  if (supabaseUrl.isEmpty || supabaseAnonKey.isEmpty) {
+    debugPrint('❌ Supabase credentials missing. Pass via --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...');
+  } else {
+    try {
+      await Supabase.initialize(
+        url: supabaseUrl,
+        anonKey: supabaseAnonKey,
+      );
+      isSupabaseConfigured = true;
+      debugPrint('✅ Supabase initialized successfully.');
+    } catch (e) {
+      debugPrint('❌ Failed to initialize Supabase: $e');
+    }
   }
 
   bool hasLoggedInBefore = false;
