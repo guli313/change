@@ -344,7 +344,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
 
-          const SizedBox(height: 25),
+          const SizedBox(height: 25)
 
           const Center(
             child: Text(
