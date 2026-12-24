@@ -14,6 +14,8 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   String _userName = 'User';
   String _userEmail = '';
+  bool _isGuest = false;
+  Map<String, String> _profileData = {};
 
   @override
   void initState() {
@@ -29,9 +31,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
         final name = metadata['name']?.toString() ??
             metadata['full_name']?.toString() ??
             (user.email != null ? user.email!.split('@')[0] : 'User');
+        final phone = metadata['phone']?.toString() ?? '';
+        final bio   = metadata['bio']?.toString() ?? '';
         setState(() {
           _userName = name;
           _userEmail = user.email ?? '';
+          _isGuest = user.isAnonymous;
+          _profileData = {
+            'name':  name,
+            'email': user.email ?? '',
+            'phone': phone,
+            'bio':   bio,
+          };
         });
       }
     } catch (e) {
@@ -98,6 +109,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  void _openEditProfile() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EditProfileScreen(
+          currentData: _profileData,
+          isGuest: _isGuest,
+        ),
+      ),
+    );
+  }
+
   Widget _buildTile({
     required IconData icon,
     required String title,
@@ -109,7 +132,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       leading: Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: color.withOpacity(.15),
+          color: color.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Icon(icon, color: color),
@@ -205,16 +228,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 IconButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const EditProfileScreen(),
-                      ),
-                    );
-                  },
+                  onPressed: _openEditProfile,
                   icon: const Icon(Icons.edit, color: Colors.white),
-                )
+                ),
               ],
             ),
           ),
@@ -232,14 +248,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: Icons.person_outline,
                   title: "Edit Profile",
                   color: Colors.blue,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const EditProfileScreen(),
-                      ),
-                    );
-                  },
+                  onTap: _openEditProfile,
                 ),
                 const Divider(height: 1),
                 _buildTile(
@@ -300,7 +309,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     'Roommate Finder v1.0.0\n\n'
                     'Find your perfect living partner. Browse verified listings, '
                     'chat securely, and connect with compatible roommates near you.\n\n'
-                    '© 2024 Roommate Finder. All rights reserved.',
+                    '© 2026 Roommate Finder. All rights reserved.',
                   ),
                 ),
                 const Divider(height: 1),
@@ -338,7 +347,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 foregroundColor: Colors.white,
                 elevation: 4,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(15)
+                  borderRadius: BorderRadius.circular(15),
                 ),
               ),
             ),
