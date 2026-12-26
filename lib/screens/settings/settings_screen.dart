@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../auth/login_screen.dart';
 import '../profile/edit_profile_screen.dart';
+import 'delete_account_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -32,16 +33,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
             metadata['full_name']?.toString() ??
             (user.email != null ? user.email!.split('@')[0] : 'User');
         final phone = metadata['phone']?.toString() ?? '';
-        final bio   = metadata['bio']?.toString() ?? '';
+        final bio = metadata['bio']?.toString() ?? '';
         setState(() {
           _userName = name;
           _userEmail = user.email ?? '';
           _isGuest = user.isAnonymous;
           _profileData = {
-            'name':  name,
+            'name': name,
             'email': user.email ?? '',
             'phone': phone,
-            'bio':   bio,
+            'bio': bio,
           };
         });
       }
@@ -102,7 +103,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('OK', style: TextStyle(color: Color(0xFFCBA35C))),
+            child:
+                const Text('OK', style: TextStyle(color: Color(0xFFCBA35C))),
           ),
         ],
       ),
@@ -145,12 +147,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _sectionTitle(String text) {
+  Widget _sectionTitle(String text, {Color? color}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10, top: 20),
       child: Text(
         text,
-        style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
+        style: TextStyle(
+          fontSize: 19,
+          fontWeight: FontWeight.bold,
+          color: color,
+        ),
       ),
     );
   }
@@ -187,8 +193,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-
-          /// Profile Card
+          // ── Profile Card ──────────────────────────────────────────
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
@@ -200,11 +205,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const CircleAvatar(
                   radius: 35,
                   backgroundColor: Colors.white,
-                  child: Icon(
-                    Icons.person,
-                    size: 38,
-                    color: Colors.deepPurple,
-                  ),
+                  child: Icon(Icons.person, size: 38, color: Colors.deepPurple),
                 ),
                 const SizedBox(width: 15),
                 Expanded(
@@ -235,13 +236,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
 
+          // ── Account ───────────────────────────────────────────────
           _sectionTitle("Account"),
 
           Card(
             elevation: 2,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-            ),
+                borderRadius: BorderRadius.circular(18)),
             child: Column(
               children: [
                 _buildTile(
@@ -258,8 +259,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => _showInfoDialog(
                     'Privacy Policy',
                     'We collect your email, location, and profile data to help you find roommates. '
-                    'Your data is stored securely on Supabase and is never sold to third parties. '
-                    'You can delete your account at any time.',
+                        'Your data is stored securely on Supabase and is never sold to third parties. '
+                        'You can delete your account at any time.',
                   ),
                 ),
                 const Divider(height: 1),
@@ -284,20 +285,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => _showInfoDialog(
                     'Help & Support',
                     'For support, contact us at:\nsupport@roommatefinder.com\n\n'
-                    'We typically respond within 24 hours.',
+                        'We typically respond within 24 hours.',
                   ),
                 ),
               ],
             ),
           ),
 
+          // ── General ───────────────────────────────────────────────
           _sectionTitle("General"),
 
           Card(
             elevation: 2,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-            ),
+                borderRadius: BorderRadius.circular(18)),
             child: Column(
               children: [
                 _buildTile(
@@ -307,9 +308,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => _showInfoDialog(
                     'About Roommate Finder',
                     'Roommate Finder v1.0.0\n\n'
-                    'Find your perfect living partner. Browse verified listings, '
-                    'chat securely, and connect with compatible roommates near you.\n\n'
-                    '© 2026 Roommate Finder. All rights reserved.',
+                        'Find your perfect living partner. Browse verified listings, '
+                        'chat securely, and connect with compatible roommates near you.\n\n'
+                        '© 2026 Roommate Finder. All rights reserved.',
                   ),
                 ),
                 const Divider(height: 1),
@@ -320,19 +321,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: () => _showInfoDialog(
                     'Terms & Conditions',
                     'By using Roommate Finder, you agree to:\n\n'
-                    '• Provide accurate profile information\n'
-                    '• Treat other users with respect\n'
-                    '• Not post false or misleading listings\n'
-                    '• Not use the app for illegal activities\n\n'
-                    'Violations may result in account suspension.',
+                        '• Provide accurate profile information\n'
+                        '• Treat other users with respect\n'
+                        '• Not post false or misleading listings\n'
+                        '• Not use the app for illegal activities\n\n'
+                        'Violations may result in account suspension.',
                   ),
                 ),
               ],
             ),
           ),
 
+          // ── Danger Zone ───────────────────────────────────────────
+          _sectionTitle("Danger Zone", color: Colors.red),
+
+          Card(
+            elevation: 2,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+              side: BorderSide(color: Colors.red.shade200),
+            ),
+            child: _buildTile(
+              icon: Icons.delete_forever_outlined,
+              title: "Delete Account",
+              color: Colors.red,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const DeleteAccountScreen(),
+                  ),
+                );
+              },
+            ),
+          ),
+
           const SizedBox(height: 35),
 
+          // ── Logout Button ─────────────────────────────────────────
           SizedBox(
             height: 55,
             child: ElevatedButton.icon(
