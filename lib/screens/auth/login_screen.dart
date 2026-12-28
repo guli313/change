@@ -246,7 +246,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       }
                       if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
                           .hasMatch(value.trim())) {
-                        return 'Enter a valid email address';
+                        return 'Enter a valid email address'
                       }
                       return null;
                     },
