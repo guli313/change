@@ -26,3 +26,4 @@ A Flutter app to find verified roommates and rooms for rent.
 - **Renter**: Browse listings, send requests, chat
 - **Host**: Post listings, manage requests
 - **Admin**: Approve/reject listings, manage users
+.
